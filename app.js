@@ -36,7 +36,8 @@ const State = {
     playlists: [], // All saved playlists metadata
     currentPlaylist: null, // Currently viewed playlist
     currentVideos: [], // Videos of the current playlist
-    filters: { search: '', status: 'all', sort: 'default' }
+    filters: { search: '', status: 'all', sort: 'default' },
+    viewType: 'grid' // Layout style: 'grid' or 'list'
 };
 
 // ==========================================
@@ -162,6 +163,7 @@ const UI = {
 
         this.bindEvents();
         this.setupAuthListener();
+        this.setupScrollListener();
     },
 
     setupAuthListener() {
@@ -195,6 +197,21 @@ const UI = {
                 // Show login overlay, hide core app
                 document.getElementById('login-view').classList.remove('hidden');
                 document.getElementById('app-container').classList.add('hidden');
+            }
+        });
+    },
+
+    setupScrollListener() {
+        // Sticky Header Collapse animation on scroll
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('.playlist-header');
+            const plView = document.getElementById('playlist-view');
+            if (!header || plView.classList.contains('hidden')) return;
+
+            if (window.scrollY > 80) {
+                header.classList.add('shrink-header');
+            } else {
+                header.classList.remove('shrink-header');
             }
         });
     },
@@ -242,7 +259,25 @@ const UI = {
         // Navigation
         document.getElementById('nav-home').onclick = () => this.showDashboard();
         
-        // Import Playlist
+        // Sidebar New Playlist Modal Trigger
+        document.getElementById('btn-new-playlist').onclick = () => {
+            const modal = document.getElementById('import-modal');
+            modal.classList.remove('hidden');
+            document.getElementById('playlist-url').focus();
+        };
+
+        // Close Import Modal Helpers
+        const closeImportModal = () => {
+            document.getElementById('import-modal').classList.add('hidden');
+        };
+        document.getElementById('close-import-btn').onclick = closeImportModal;
+        document.getElementById('import-modal').onclick = (e) => {
+            if (e.target === document.getElementById('import-modal')) {
+                closeImportModal();
+            }
+        };
+        
+        // Import Playlist Submission
         document.getElementById('import-btn').onclick = async () => {
             const url = document.getElementById('playlist-url').value;
             const id = Utils.extractID(url);
@@ -262,6 +297,7 @@ const UI = {
                 }
                 
                 document.getElementById('playlist-url').value = '';
+                closeImportModal();
                 this.openPlaylist(plData);
                 this.showToast("Playlist Loaded!");
             } catch (err) {
@@ -282,6 +318,20 @@ const UI = {
         };
         document.getElementById('sort-select').onchange = (e) => {
             State.filters.sort = e.target.value;
+            this.renderVideos();
+        };
+
+        // Grid/List toggle handlers
+        document.getElementById('btn-view-grid').onclick = () => {
+            State.viewType = 'grid';
+            document.getElementById('btn-view-grid').classList.add('active-view');
+            document.getElementById('btn-view-list').classList.remove('active-view');
+            this.renderVideos();
+        };
+        document.getElementById('btn-view-list').onclick = () => {
+            State.viewType = 'list';
+            document.getElementById('btn-view-list').classList.add('active-view');
+            document.getElementById('btn-view-grid').classList.remove('active-view');
             this.renderVideos();
         };
 
@@ -419,6 +469,9 @@ const UI = {
             const li = document.createElement('li');
             li.textContent = pl.title;
             li.onclick = () => this.openPlaylist(pl);
+            if (State.currentPlaylist && State.currentPlaylist.id === pl.id) {
+                li.className = 'active-playlist';
+            }
             sidebar.appendChild(li);
 
             // Dashboard Card
@@ -454,9 +507,24 @@ const UI = {
         document.getElementById('sort-select').value = 'default';
         State.filters = { search: '', status: 'all', sort: 'default' };
 
+        // Highlight active playlist item in sidebar
+        const sidebarItems = document.querySelectorAll('#sidebar-playlist-list li');
+        sidebarItems.forEach(li => {
+            if (li.textContent === plData.title) {
+                li.className = 'active-playlist';
+            } else {
+                li.className = '';
+            }
+        });
+
         // Ensure analytics drawer is closed when opening new playlist to avoid lag
         document.getElementById('analytics-card').classList.remove('active');
         document.getElementById('analytics-content').classList.add('hidden');
+
+        // Scroll back to top on playlist switch to reset sticky header shrink effect
+        window.scrollTo({ top: 0 });
+        const header = document.querySelector('.playlist-header');
+        if (header) header.classList.remove('shrink-header');
 
         this.updateHeaderStats();
         this.updateAnalytics();
@@ -472,6 +540,24 @@ const UI = {
         document.getElementById('pl-completed-count').textContent = comp;
         document.getElementById('pl-percentage').textContent = pct;
         document.getElementById('pl-progress-bar').style.width = `${pct}%`;
+
+        // Calculate durations in seconds
+        let totalSec = 0;
+        let completedSec = 0;
+        State.currentVideos.forEach(v => {
+            if (v.durationSec === undefined) {
+                v.durationSec = Utils.parseDurationStrToSec(v.durationStr);
+            }
+            totalSec += (v.durationSec || 0);
+            if (v.watched) completedSec += (v.durationSec || 0);
+        });
+
+        const remainingSec = totalSec - completedSec;
+
+        // Render durations in header stats chips
+        document.getElementById('pl-total-hours').textContent = Utils.formatSecondsToReadable(totalSec);
+        document.getElementById('pl-completed-hours').textContent = Utils.formatSecondsToReadable(completedSec);
+        document.getElementById('pl-remaining-hours').textContent = Utils.formatSecondsToReadable(remainingSec);
     },
 
     updateAnalytics() {
@@ -549,9 +635,9 @@ const UI = {
 
         // Theme-responsive options
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        const textSec = isDark ? '#94a3b8' : '#4b5563';
-        const primaryColor = isDark ? '#818cf8' : '#6366f1';
-        const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+        const textSec = isDark ? '#94a3b8' : '#64748b';
+        const primaryColor = isDark ? '#818cf8' : '#4f46e5';
+        const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)';
 
         // 1. Doughnut chart
         const doughnutCtx = document.getElementById('progress-doughnut-chart').getContext('2d');
@@ -639,6 +725,13 @@ const UI = {
         const grid = document.getElementById('video-grid');
         grid.innerHTML = '';
         const tpl = document.getElementById('video-card-template');
+
+        // Apply View Class
+        if (State.viewType === 'list') {
+            grid.classList.add('list-layout');
+        } else {
+            grid.classList.remove('list-layout');
+        }
 
         // Apply Filters
         let display = this.getFilteredVideos();

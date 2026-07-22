@@ -47,6 +47,7 @@
                 </div>
             </div>
             
+            <button id="btn-new-playlist" class="btn btn-primary new-playlist-sidebar-btn" style="width: 100%; margin-bottom: 12px;">+ Import Playlist</button>
             <button id="theme-toggle" class="btn btn-secondary" style="width: 100%; margin-bottom: 20px;">Toggle Theme</button>
 
             <div class="sidebar-section">
@@ -58,14 +59,6 @@
         </aside>
 
         <main class="main-content">
-            <!-- Add Playlist Bar -->
-            <section class="input-section glass">
-                <div class="input-group">
-                    <input type="text" id="playlist-url" placeholder="Paste YouTube Playlist URL to Import...">
-                    <button id="import-btn" class="btn btn-primary">Import to Portal</button>
-                </div>
-            </section>
-
             <!-- LOADING OVERLAY -->
             <div id="loader" class="loader-overlay hidden">
                 <div class="spinner"></div>
@@ -86,12 +79,29 @@
 
             <!-- VIEW 2: PLAYLIST DETAILS -->
             <section id="playlist-view" class="view-section hidden">
+                <!-- Playlist Header (World-class, Sticky, and Condensing on scroll) -->
                 <div class="playlist-header glass">
                     <img id="pl-thumb" src="" alt="Thumbnail">
                     <div class="pl-info">
                         <h1 id="pl-title">Playlist Title</h1>
                         <p class="pl-meta">Channel: <span id="pl-channel"></span> • Total Videos: <span id="pl-total"></span></p>
                         
+                        <!-- Rich Watch Time Statistics Chips -->
+                        <div class="header-stats-chips">
+                            <div class="stats-chip glass">
+                                <span class="chip-label">Total Time</span>
+                                <span id="pl-total-hours" class="chip-val">0h 0m</span>
+                            </div>
+                            <div class="stats-chip glass">
+                                <span class="chip-label">Completed Time</span>
+                                <span id="pl-completed-hours" class="chip-val">0h 0m</span>
+                            </div>
+                            <div class="stats-chip glass">
+                                <span class="chip-label">Remaining Time</span>
+                                <span id="pl-remaining-hours" class="chip-val">0h 0m</span>
+                            </div>
+                        </div>
+
                         <div class="progress-bar-container">
                             <div class="progress-bar" id="pl-progress-bar"></div>
                         </div>
@@ -175,6 +185,10 @@
                             <option value="duration-asc">Duration (Shortest)</option>
                             <option value="duration-desc">Duration (Longest)</option>
                         </select>
+                        <div class="view-toggle-group glass">
+                            <button id="btn-view-grid" class="view-toggle-btn active-view" title="Grid View">🔳 Grid</button>
+                            <button id="btn-view-list" class="view-toggle-btn" title="List View">Ⲹ List</button>
+                        </div>
                     </div>
                     <div class="controls-right">
                         <button id="btn-mark-all" class="btn btn-secondary btn-sm" title="Mark all filtered videos as completed">✔️ Mark All</button>
@@ -219,6 +233,26 @@
             </div>
         </article>
     </template>
+
+    <!-- NEW PLAYLIST IMPORT MODAL -->
+    <div id="import-modal" class="modal-overlay hidden">
+        <div class="modal-window glass import-modal-window" style="max-width: 480px; height: auto; max-height: 90vh;">
+            <div class="modal-header">
+                <h3>📥 Import Playlist</h3>
+                <button id="close-import-btn" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body-form" style="padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+                <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5;">Enter any public or unlisted YouTube playlist URL. The portal will index all of its videos, extract accurate durations, and save it permanently under your account.</p>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label for="playlist-url" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-secondary);">YouTube Playlist URL</label>
+                    <input type="text" id="playlist-url" placeholder="https://www.youtube.com/playlist?list=..." style="padding: 12px; border-radius: 8px; border: 1px solid var(--surface-border); background: var(--bg-color); color: var(--text-primary); outline: none; width: 100%;">
+                </div>
+            </div>
+            <div class="modal-footer" style="padding: 16px 20px;">
+                <button id="import-btn" class="btn btn-primary" style="width: 100%;">Import to Portal</button>
+            </div>
+        </div>
+    </div>
 
     <!-- NOTES MODAL -->
     <div id="notes-modal" class="modal-overlay hidden">
