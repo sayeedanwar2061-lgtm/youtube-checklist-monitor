@@ -33,28 +33,35 @@
     <div id="app-container" class="app-container hidden">
         <!-- Sidebar -->
         <aside class="sidebar glass">
-            <div class="sidebar-header" id="nav-home">
-                <span class="logo-icon">📺</span>
-                <h2>YT Portal</h2>
-            </div>
-
-            <!-- User Profile Section -->
-            <div id="user-profile" class="user-profile-widget">
-                <img id="user-avatar" src="https://lh3.googleusercontent.com/a/default-user" alt="Avatar">
-                <div class="user-details">
-                    <span id="user-name">User Account</span>
-                    <button id="signout-btn" class="btn-text-danger">Sign Out</button>
+            <div class="sidebar-header">
+                <div class="logo-group" id="nav-home">
+                    <span class="logo-icon">📺</span>
+                    <h2>YT Portal</h2>
                 </div>
+                <!-- Mobile Drawer Trigger Button -->
+                <button id="mobile-menu-btn" class="mobile-menu-btn" title="Toggle Navigation Menu">☰</button>
             </div>
-            
-            <button id="btn-new-playlist" class="btn btn-primary new-playlist-sidebar-btn" style="width: 100%; margin-bottom: 12px;">+ Import Playlist</button>
-            <button id="theme-toggle" class="btn btn-secondary" style="width: 100%; margin-bottom: 20px;">Toggle Theme</button>
 
-            <div class="sidebar-section">
-                <h3>Your Playlists</h3>
-                <ul id="sidebar-playlist-list" class="sidebar-list">
-                    <!-- Saved playlists injected here -->
-                </ul>
+            <!-- Sidebar Collapsible menu wrappers -->
+            <div id="sidebar-menu-content" class="sidebar-menu-content">
+                <!-- User Profile Section -->
+                <div id="user-profile" class="user-profile-widget">
+                    <img id="user-avatar" src="https://lh3.googleusercontent.com/a/default-user" alt="Avatar">
+                    <div class="user-details">
+                        <span id="user-name">User Account</span>
+                        <button id="signout-btn" class="btn-text-danger">Sign Out</button>
+                    </div>
+                </div>
+                
+                <button id="btn-new-playlist" class="btn btn-primary new-playlist-sidebar-btn" style="width: 100%; margin-bottom: 12px;">+ Import Playlist</button>
+                <button id="theme-toggle" class="btn btn-secondary" style="width: 100%; margin-bottom: 20px;">Toggle Theme</button>
+
+                <div class="sidebar-section">
+                    <h3>Your Playlists</h3>
+                    <ul id="sidebar-playlist-list" class="sidebar-list">
+                        <!-- Saved playlists injected here -->
+                    </ul>
+                </div>
             </div>
         </aside>
 
@@ -261,12 +268,17 @@
                 <h3>📝 Study Notes</h3>
                 <button id="close-notes-btn" class="modal-close-btn">&times;</button>
             </div>
+            <!-- Dynamic tabs for mobile editor views -->
+            <div class="modal-tabs" id="notes-modal-tabs">
+                <button id="tab-write" class="modal-tab-btn active-tab">Write</button>
+                <button id="tab-preview" class="modal-tab-btn">Preview</button>
+            </div>
             <div class="modal-body-split">
-                <div class="editor-pane">
+                <div class="editor-pane" id="editor-pane">
                     <label for="video-note-input">Editor (Markdown Supported)</label>
                     <textarea id="video-note-input" placeholder="Summarize key takeaways, code snippets, or thoughts..."></textarea>
                 </div>
-                <div class="preview-pane">
+                <div class="preview-pane" id="preview-pane">
                     <label>Live Rendered Notes</label>
                     <div id="video-note-preview" class="markdown-preview-content">
                         <p style="color: var(--text-secondary); font-style: italic;">No content yet. Start typing on the left!</p>

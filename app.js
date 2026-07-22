@@ -208,7 +208,9 @@ const UI = {
             const plView = document.getElementById('playlist-view');
             if (!header || plView.classList.contains('hidden')) return;
 
-            if (window.scrollY > 80) {
+            // Offset top check is larger on mobile (60px top bar)
+            const threshold = window.innerWidth <= 768 ? 10 : 80;
+            if (window.scrollY > threshold) {
                 header.classList.add('shrink-header');
             } else {
                 header.classList.remove('shrink-header');
@@ -217,6 +219,21 @@ const UI = {
     },
 
     bindEvents() {
+        // Mobile Hamburger menu drawer toggling
+        document.getElementById('mobile-menu-btn').onclick = (e) => {
+            e.stopPropagation();
+            document.getElementById('sidebar-menu-content').classList.toggle('open');
+        };
+
+        // Close sidebar menu drawer on document click (outside drawer)
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('sidebar-menu-content');
+            const toggleBtn = document.getElementById('mobile-menu-btn');
+            if (menu && menu.classList.contains('open') && !menu.contains(e.target) && e.target !== toggleBtn) {
+                menu.classList.remove('open');
+            }
+        });
+
         // Auth Triggers
         document.getElementById('login-btn').onclick = async () => {
             this.showLoader("Signing in...");
@@ -264,6 +281,9 @@ const UI = {
             const modal = document.getElementById('import-modal');
             modal.classList.remove('hidden');
             document.getElementById('playlist-url').focus();
+            
+            // Auto close mobile drawer
+            document.getElementById('sidebar-menu-content').classList.remove('open');
         };
 
         // Close Import Modal Helpers
@@ -488,6 +508,9 @@ const UI = {
             card.onclick = () => this.openPlaylist(pl);
             grid.appendChild(card);
         });
+
+        // Close mobile menu drawer if open
+        document.getElementById('sidebar-menu-content').classList.remove('open');
     },
 
     openPlaylist(plData) {
@@ -525,6 +548,9 @@ const UI = {
         window.scrollTo({ top: 0 });
         const header = document.querySelector('.playlist-header');
         if (header) header.classList.remove('shrink-header');
+
+        // Close mobile drawer on playlist select
+        document.getElementById('sidebar-menu-content').classList.remove('open');
 
         this.updateHeaderStats();
         this.updateAnalytics();
@@ -822,6 +848,14 @@ const UI = {
         const preview = document.getElementById('video-note-preview');
         const saveBtn = document.getElementById('save-notes-btn');
         const closeBtn = document.getElementById('close-notes-btn');
+        const modalBodySplit = modal.querySelector('.modal-body-split');
+        const tabWrite = document.getElementById('tab-write');
+        const tabPreview = document.getElementById('tab-preview');
+
+        // Reset Mobile Tabs state (Editor active by default)
+        modalBodySplit.className = 'modal-body-split show-editor';
+        tabWrite.className = 'modal-tab-btn active-tab';
+        tabPreview.className = 'modal-tab-btn';
 
         // Load existing note content
         textarea.value = vid.note || '';
@@ -842,12 +876,28 @@ const UI = {
         modal.classList.remove('hidden');
         textarea.focus();
 
+        // Bind Mobile Tab switching click events
+        tabWrite.onclick = () => {
+            modalBodySplit.className = 'modal-body-split show-editor';
+            tabWrite.className = 'modal-tab-btn active-tab';
+            tabPreview.className = 'modal-tab-btn';
+        };
+
+        tabPreview.onclick = () => {
+            modalBodySplit.className = 'modal-body-split show-preview';
+            tabPreview.className = 'modal-tab-btn active-tab';
+            tabWrite.className = 'modal-tab-btn';
+            renderPreview(); // Update preview when showing tab
+        };
+
         const closeModal = () => {
             modal.classList.add('hidden');
             textarea.oninput = null;
             saveBtn.onclick = null;
             closeBtn.onclick = null;
             modal.onclick = null;
+            tabWrite.onclick = null;
+            tabPreview.onclick = null;
         };
 
         closeBtn.onclick = closeModal;
