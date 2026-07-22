@@ -178,6 +178,7 @@ body { background-color: var(--bg-color); color: var(--text-primary); transition
     background: rgba(9, 13, 22, 0.8);
     backdrop-filter: blur(25px);
     -webkit-backdrop-filter: blur(25px);
+    border-bottom: 1px solid var(--surface-border);
 }
 .playlist-header img {
     width: 260px;
@@ -274,8 +275,13 @@ body { background-color: var(--bg-color); color: var(--text-primary); transition
 
 /* Controls Section Grid */
 .controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; flex-wrap: wrap; }
-.controls-left { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.controls-left { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; width: 100%; }
 .controls-right { display: flex; gap: 10px; }
+.search-row { display: flex; gap: 12px; width: 100%; align-items: center; }
+.search-row input { flex: 1; min-width: 0; }
+.selects-row { display: flex; gap: 12px; width: 100%; }
+.selects-row select { flex: 1; min-width: 0; }
+
 .controls input, .controls select { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--surface-border); background: var(--card-bg); color: var(--text-primary); outline: none; transition: border-color 0.2s; font-size: 0.88rem; }
 .controls input:focus, .controls select:focus { border-color: var(--primary-color); }
 
@@ -434,7 +440,7 @@ body { background-color: var(--bg-color); color: var(--text-primary); transition
         border-bottom: 1px solid var(--surface-border);
         border-right: none;
         z-index: 1000;
-        background: rgba(9, 13, 22, 0.9);
+        background: rgba(9, 13, 22, 0.95) !important; /* fully opaque sticky header top bar */
         border-radius: 0;
         backdrop-filter: blur(25px);
         -webkit-backdrop-filter: blur(25px);
@@ -474,31 +480,71 @@ body { background-color: var(--bg-color); color: var(--text-primary); transition
         gap: 16px;
         flex-direction: column;
         border-radius: 0 0 12px 12px;
+        background: var(--bg-color) !important; /* solid opaque background on mobile prevents overlays */
+        border-bottom: 1px solid var(--surface-border) !important;
     }
     .playlist-header img { display: none !important; } /* Hide large image entirely */
-    .playlist-header.shrink-header { padding: 8px 16px; }
-    .playlist-header.shrink-header h1 { font-size: 0.92rem; max-width: 140px; }
-    .playlist-header.shrink-header .header-stats-chips { display: none; }
-    .playlist-header.shrink-header .progress-bar-container { width: 90px; }
-    .playlist-header.shrink-header .pl-actions { display: flex; }
+    
+    /* Collapsed state adjustments to hide giant buttons and stop overlaps */
+    .playlist-header.shrink-header { padding: 8px 16px !important; height: 48px !important; }
+    .playlist-header.shrink-header .pl-info { flex-direction: row !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; gap: 10px !important; }
+    .playlist-header.shrink-header h1 { font-size: 0.88rem !important; max-width: 140px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; margin-bottom: 0 !important; }
+    
+    .playlist-header.shrink-header .pl-meta,
+    .playlist-header.shrink-header .header-stats-chips,
+    .playlist-header.shrink-header .pl-actions {
+        display: none !important; /* Hide actions and stat chips in sticky shrunken view on mobile */
+    }
+    .playlist-header.shrink-header .progress-bar-container { width: 80px !important; margin-top: 0 !important; height: 6px !important; display: block !important; }
+    .playlist-header.shrink-header .pl-progress-text { display: block !important; font-size: 0.72rem !important; font-weight: 800 !important; margin-top: 0 !important; }
+
+    /* Stats Chips 3-Column Grid Alignment on Mobile */
+    .header-stats-chips {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+        margin: 10px 0 !important;
+        width: 100% !important;
+    }
+    .stats-chip {
+        padding: 6px 8px !important;
+        align-items: center !important;
+        text-align: center !important;
+        justify-content: center !important;
+        border-radius: 8px !important;
+    }
+    .chip-label { font-size: 0.58rem !important; }
+    .chip-val { font-size: 0.78rem !important; }
 
     /* Mobile Controls layout */
     .controls { padding: 12px 16px; flex-direction: column; align-items: stretch; gap: 12px; }
     .controls-left { flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
-    .controls-left input, .controls-left select, .view-toggle-group { width: 100%; height: 40px; }
-    .view-toggle-btn { flex: 1; justify-content: center; }
+    .search-row { display: flex !important; gap: 8px !important; align-items: center !important; width: 100% !important; }
+    .search-row input { flex: 1 !important; height: 40px !important; }
+    .search-row .view-toggle-group { flex-shrink: 0 !important; width: auto !important; height: 40px !important; }
+    
+    .selects-row { display: flex !important; gap: 8px !important; width: 100% !important; }
+    .selects-row select { flex: 1 !important; height: 40px !important; }
+    
     .controls-right { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
     .controls-right .btn { width: 100%; padding: 10px; font-size: 0.82rem; height: 40px; display: flex; align-items: center; justify-content: center; }
 
     .video-grid { grid-template-columns: 1fr; gap: 16px; }
     
-    /* Video list rows wrap to stack on mobile */
-    .video-grid.list-layout .video-card { flex-direction: column; height: auto; }
-    .video-grid.list-layout .card-thumb-container { width: 100%; aspect-ratio: 16/9; border-radius: 12px 12px 0 0; }
-    .video-grid.list-layout .card-body { flex-direction: column; align-items: stretch; padding: 16px; gap: 12px; }
-    .video-grid.list-layout .card-header { flex-direction: column; align-items: stretch; gap: 8px; }
-    .video-grid.list-layout .card-title { max-width: 100%; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .video-grid.list-layout .card-footer-actions { margin-top: 4px; }
+    /* TRUE Mobile List view (Compact horizontal rows, no card stack!) */
+    .video-grid.list-layout { grid-template-columns: 1fr !important; gap: 10px !important; }
+    .video-grid.list-layout .video-card { flex-direction: row !important; height: 72px !important; align-items: center !important; border-radius: 10px !important; padding: 0 !important; }
+    .video-grid.list-layout .video-card.completed-card { opacity: 0.55 !important; }
+    .video-grid.list-layout .card-thumb-container { width: 110px !important; height: 100% !important; padding-top: 0 !important; border-radius: 10px 0 0 10px !important; flex-shrink: 0 !important; }
+    .video-grid.list-layout .card-body { flex-direction: row !important; flex: 1 !important; align-items: center !important; justify-content: space-between !important; padding: 0 12px !important; gap: 8px !important; height: 100% !important; }
+    .video-grid.list-layout .card-header { flex-direction: row !important; align-items: center !important; gap: 8px !important; margin-bottom: 0 !important; flex: 1 !important; min-width: 0 !important; }
+    .video-grid.list-layout .card-number { font-size: 0.78rem !important; }
+    .video-grid.list-layout .card-title { font-size: 0.8rem !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; max-width: 80% !important; display: block !important; -webkit-line-clamp: none !important; -webkit-box-orient: unset !important; }
+    .video-grid.list-layout .card-footer-actions { margin-top: 0 !important; gap: 12px !important; flex-shrink: 0 !important; }
+    
+    .video-grid.list-layout .check-label { display: none !important; } /* Hide 'Completed' text label */
+    .video-grid.list-layout .card-utility-buttons { gap: 3px !important; }
+    .video-grid.list-layout .utility-btn { width: 24px !important; height: 24px !important; font-size: 0.72rem !important; }
 
     /* Tabbed Notes Modal pane configuration */
     .modal-window { width: 95%; height: 85vh; max-height: none; }

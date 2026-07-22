@@ -178,23 +178,27 @@
                 <!-- CONTROLS & BULK ACTIONS -->
                 <div class="controls glass">
                     <div class="controls-left">
-                        <input type="text" id="search-input" placeholder="Search videos...">
-                        <select id="filter-select">
-                            <option value="all">All Videos</option>
-                            <option value="pending">Pending</option>
-                            <option value="completed">Completed</option>
-                            <option value="favorites">Starred Only</option>
-                        </select>
-                        <select id="sort-select">
-                            <option value="default">Default Order</option>
-                            <option value="az">Title (A-Z)</option>
-                            <option value="za">Title (Z-A)</option>
-                            <option value="duration-asc">Duration (Shortest)</option>
-                            <option value="duration-desc">Duration (Longest)</option>
-                        </select>
-                        <div class="view-toggle-group glass">
-                            <button id="btn-view-grid" class="view-toggle-btn active-view" title="Grid View">🔳 Grid</button>
-                            <button id="btn-view-list" class="view-toggle-btn" title="List View">Ⲹ List</button>
+                        <div class="search-row">
+                            <input type="text" id="search-input" placeholder="Search videos...">
+                            <div class="view-toggle-group glass">
+                                <button id="btn-view-grid" class="view-toggle-btn active-view" title="Grid View">🔳 Grid</button>
+                                <button id="btn-view-list" class="view-toggle-btn" title="List View">Ⲹ List</button>
+                            </div>
+                        </div>
+                        <div class="selects-row">
+                            <select id="filter-select">
+                                <option value="all">All Videos</option>
+                                <option value="pending">Pending</option>
+                                <option value="completed">Completed</option>
+                                <option value="favorites">Starred Only</option>
+                            </select>
+                            <select id="sort-select">
+                                <option value="default">Default Order</option>
+                                <option value="az">Title (A-Z)</option>
+                                <option value="za">Title (Z-A)</option>
+                                <option value="duration-asc">Duration (Shortest)</option>
+                                <option value="duration-desc">Duration (Longest)</option>
+                            </select>
                         </div>
                     </div>
                     <div class="controls-right">
