@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT Progress Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Dependencies for Advanced Features -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div id="toast-container"></div>
+
+    <!-- VIEW 0: LOGIN VIEW (Shown when unauthenticated) -->
+    <div id="login-view" class="login-view-overlay">
+        <div class="login-card glass">
+            <span class="login-logo">📺</span>
+            <h1>YT Progress Portal</h1>
+            <p class="login-subtitle">Import playlists, track video-by-video progress, take notes, and analyze your watch-time patterns in one dashboard.</p>
+            <button id="login-btn" class="btn btn-primary btn-lg">
+                <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
+                    <path fill="#ffffff" d="M12.24 10.285V13.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.859-3.579-7.859-8s3.53-8 7.859-8c2.46 0 4.105 1.025 5.047 1.926l2.427-2.334C17.955 2.192 15.34 1 12.24 1 6.033 1 1 6.033 1 12.24s5.033 11.24 11.24 11.24c6.478 0 10.793-4.537 10.793-10.986 0-.745-.08-1.3-.177-1.714H12.24z"/>
+                </svg>
+                Sign In with Google
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER (Hidden when unauthenticated) -->
+    <div id="app-container" class="app-container hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <div class="sidebar-header" id="nav-home">
+                <span class="logo-icon">📺</span>
+                <h2>YT Portal</h2>
+            </div>
+
+            <!-- User Profile Section -->
+            <div id="user-profile" class="user-profile-widget">
+                <img id="user-avatar" src="https://lh3.googleusercontent.com/a/default-user" alt="Avatar">
+                <div class="user-details">
+                    <span id="user-name">User Account</span>
+                    <button id="signout-btn" class="btn-text-danger">Sign Out</button>
+                </div>
+            </div>
+            
+            <button id="theme-toggle" class="btn btn-secondary" style="width: 100%; margin-bottom: 20px;">Toggle Theme</button>
+
+            <div class="sidebar-section">
+                <h3>Your Playlists</h3>
+                <ul id="sidebar-playlist-list" class="sidebar-list">
+                    <!-- Saved playlists injected here -->
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- Add Playlist Bar -->
+            <section class="input-section glass">
+                <div class="input-group">
+                    <input type="text" id="playlist-url" placeholder="Paste YouTube Playlist URL to Import...">
+                    <button id="import-btn" class="btn btn-primary">Import to Portal</button>
+                </div>
+            </section>
+
+            <!-- LOADING OVERLAY -->
+            <div id="loader" class="loader-overlay hidden">
+                <div class="spinner"></div>
+                <p id="loader-text">Loading...</p>
+            </div>
+
+            <!-- VIEW 1: DASHBOARD (Shows all saved playlists) -->
+            <section id="dashboard-view" class="view-section">
+                <div class="dashboard-header">
+                    <h1>My Learning Dashboard</h1>
+                    <p>Track your progress across all your saved courses and playlists.</p>
+                </div>
+                
+                <div id="dashboard-grid" class="dashboard-grid">
+                    <!-- Playlist Cards injected here -->
+                </div>
+            </section>
+
+            <!-- VIEW 2: PLAYLIST DETAILS -->
+            <section id="playlist-view" class="view-section hidden">
+                <div class="playlist-header glass">
+                    <img id="pl-thumb" src="" alt="Thumbnail">
+                    <div class="pl-info">
+                        <h1 id="pl-title">Playlist Title</h1>
+                        <p class="pl-meta">Channel: <span id="pl-channel"></span> • Total Videos: <span id="pl-total"></span></p>
+                        
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="pl-progress-bar"></div>
+                        </div>
+                        <p class="pl-progress-text"><span id="pl-completed-count">0</span> completed (<span id="pl-percentage">0</span>%)</p>
+                        
+                        <div class="pl-actions">
+                            <button id="btn-sync" class="btn btn-secondary btn-sm" title="Fetch new videos from YouTube">🔄 Sync Updates</button>
+                            <button id="btn-delete-pl" class="btn btn-danger btn-sm">🗑️ Delete Playlist</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLLAPSIBLE ANALYTICS SECTION -->
+                <div id="analytics-card" class="analytics-card glass collapsible-card">
+                    <div class="analytics-header" id="analytics-toggle-header">
+                        <h3>📊 Learning Progress Analytics</h3>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div id="analytics-content" class="analytics-content-body hidden">
+                        <div class="analytics-stats-grid">
+                            <div class="stat-item glass">
+                                <span class="stat-label">Total Duration</span>
+                                <span id="stat-total-duration" class="stat-value">0h 0m</span>
+                            </div>
+                            <div class="stat-item glass">
+                                <span class="stat-label">Completed Time</span>
+                                <span id="stat-completed-duration" class="stat-value">0h 0m</span>
+                            </div>
+                            <div class="stat-item glass">
+                                <span class="stat-label">Time Remaining</span>
+                                <span id="stat-remaining-duration" class="stat-value">0h 0m</span>
+                            </div>
+                            <div class="stat-item glass">
+                                <span class="stat-label">Average Video</span>
+                                <span id="stat-avg-duration" class="stat-value">0m</span>
+                            </div>
+                            <div class="stat-item glass">
+                                <span class="stat-label">Daily Study Target</span>
+                                <div class="study-target-control">
+                                    <input type="number" id="study-hours-input" value="1.0" min="0.1" max="24" step="0.1">
+                                    <span>hrs/day</span>
+                                </div>
+                            </div>
+                            <div class="stat-item glass highlight-stat">
+                                <span class="stat-label">Estimated Finish (ETA)</span>
+                                <span id="stat-eta" class="stat-value">--/--/----</span>
+                            </div>
+                        </div>
+
+                        <div class="analytics-charts-row">
+                            <div class="chart-box glass">
+                                <h4>Time Distribution</h4>
+                                <div class="chart-wrapper">
+                                    <canvas id="progress-doughnut-chart"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-box glass">
+                                <h4>Video Length Distribution</h4>
+                                <div class="chart-wrapper">
+                                    <canvas id="duration-bar-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTROLS & BULK ACTIONS -->
+                <div class="controls glass">
+                    <div class="controls-left">
+                        <input type="text" id="search-input" placeholder="Search videos...">
+                        <select id="filter-select">
+                            <option value="all">All Videos</option>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                            <option value="favorites">Starred Only</option>
+                        </select>
+                        <select id="sort-select">
+                            <option value="default">Default Order</option>
+                            <option value="az">Title (A-Z)</option>
+                            <option value="za">Title (Z-A)</option>
+                            <option value="duration-asc">Duration (Shortest)</option>
+                            <option value="duration-desc">Duration (Longest)</option>
+                        </select>
+                    </div>
+                    <div class="controls-right">
+                        <button id="btn-mark-all" class="btn btn-secondary btn-sm" title="Mark all filtered videos as completed">✔️ Mark All</button>
+                        <button id="btn-clear-all" class="btn btn-secondary btn-sm" title="Reset progress for all filtered videos">✖️ Clear Progress</button>
+                    </div>
+                </div>
+
+                <div id="video-grid" class="video-grid">
+                    <!-- Videos injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Video Card Template -->
+    <template id="video-card-template">
+        <article class="video-card glass">
+            <div class="card-thumb-container">
+                <img class="card-thumb" src="" alt="Thumbnail" loading="lazy">
+                <span class="card-duration">00:00</span>
+                <div class="card-overlay">
+                    <button class="btn-play">▶ Watch</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="card-header">
+                    <span class="card-number">#1</span>
+                    <h3 class="card-title">Video Title</h3>
+                </div>
+                <div class="card-footer-actions">
+                    <label class="custom-checkbox">
+                        <input type="checkbox" class="video-checkbox">
+                        <span class="checkmark"></span>
+                        <span class="check-label">Completed</span>
+                    </label>
+                    <div class="card-utility-buttons">
+                        <button class="utility-btn btn-star" title="Star Video">⭐</button>
+                        <button class="utility-btn btn-note" title="Take Notes">📝</button>
+                        <button class="utility-btn btn-copy" title="Copy YouTube URL">🔗</button>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </template>
+
+    <!-- NOTES MODAL -->
+    <div id="notes-modal" class="modal-overlay hidden">
+        <div class="modal-window glass">
+            <div class="modal-header">
+                <h3>📝 Study Notes</h3>
+                <button id="close-notes-btn" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body-split">
+                <div class="editor-pane">
+                    <label for="video-note-input">Editor (Markdown Supported)</label>
+                    <textarea id="video-note-input" placeholder="Summarize key takeaways, code snippets, or thoughts..."></textarea>
+                </div>
+                <div class="preview-pane">
+                    <label>Live Rendered Notes</label>
+                    <div id="video-note-preview" class="markdown-preview-content">
+                        <p style="color: var(--text-secondary); font-style: italic;">No content yet. Start typing on the left!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-notes-btn" class="btn btn-primary">Save Notes</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
